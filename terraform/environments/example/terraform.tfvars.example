@@ -1,0 +1,22 @@
+# Copy this file to terraform.tfvars and replace every REPLACE_ME placeholder.
+
+primary_region   = "us-east-1"
+secondary_region = "us-west-2"
+
+primary_vpc_id      = "REPLACE_ME-vpc-id-primary"
+secondary_vpc_id    = "REPLACE_ME-vpc-id-secondary"
+primary_vpc_cidr    = "10.0.0.0/16"
+secondary_vpc_cidr  = "10.1.0.0/16"
+
+primary_db_subnet_ids   = ["REPLACE_ME-subnet-1", "REPLACE_ME-subnet-2"]
+secondary_db_subnet_ids = ["REPLACE_ME-subnet-3", "REPLACE_ME-subnet-4"]
+
+source_bucket_name      = "REPLACE_ME-dr-source-bucket"
+destination_bucket_name = "REPLACE_ME-dr-destination-bucket"
+
+hosted_zone_id         = "REPLACE_ME-zone-id"
+dns_record_name        = "app.REPLACE_ME.com"
+primary_app_endpoint   = "REPLACE_ME-primary-alb.us-east-1.elb.amazonaws.com"
+secondary_app_endpoint = "REPLACE_ME-secondary-alb.us-west-2.elb.amazonaws.com"
+
+alert_email = "REPLACE_ME@example.com"

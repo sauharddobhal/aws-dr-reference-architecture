@@ -1,0 +1,71 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  python-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        working-directory: scripts
+        run: |
+          pip install -r failover/requirements.txt
+          pip install -r dr_readiness/requirements.txt
+
+      - name: Run script tests
+        working-directory: scripts
+        run: python -m pytest tests/ -v
+
+  terraform-fmt:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.7.5"
+      - name: terraform fmt -check (whole repo, runs once)
+        run: terraform fmt -check -recursive
+        working-directory: terraform
+
+  terraform-validate:
+    runs-on: ubuntu-latest
+
+    strategy:
+      matrix:
+        directory:
+          - terraform/modules/aurora-global
+          - terraform/modules/s3-replication
+          - terraform/modules/cross-region-backup
+          - terraform/modules/failover-dns
+          - terraform/environments/example
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.7.5"
+
+      # -backend=false since there's no real state bucket in CI. Modules using
+      # configuration_aliases (aurora-global, s3-replication, cross-region-backup,
+      # failover-dns) declare those aliases in their own versions.tf; validating a
+      # module standalone like this does not require the caller's provider block,
+      # only environments/example (the actual caller) needs the real provider aliases
+      # configured, which it has.
+      - name: terraform init
+        working-directory: ${{ matrix.directory }}
+        run: terraform init -backend=false
+
+      - name: terraform validate
+        working-directory: ${{ matrix.directory }}
+        run: terraform validate
